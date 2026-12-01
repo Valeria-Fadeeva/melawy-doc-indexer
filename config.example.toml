@@ -1,0 +1,38 @@
+# Эталонный конфигурационный файл для melawy-doc-indexer (AGPL-3.0-or-later)
+# Инвариант: запрещено хардкодить URL в виде цельных строк.
+# Для каждого сервиса раздельно задаются host, port и endpoint.
+
+[indexer]
+state_db_path = "/var/lib/melawy-doc-indexer/state.db"
+batch_size = 8
+max_concurrency = 2
+chunk_target_chars = 650
+chunk_overlap_chars = 100
+# Белый список системных директорий (защита от индексации /etc, /home и секретов)
+allowed_roots = [
+    "/usr/include",
+    "/usr/lib/pkgconfig",
+    "/usr/share/pkgconfig",
+    "/usr/share/man",
+]
+
+[bge]
+host = "127.0.0.1"
+port = 8081
+embeddings_endpoint = "/v1/embeddings"
+model_name = "bge-large-en-v1.5-f16.gguf"
+vector_dim = 1024
+connect_timeout_secs = 2
+request_timeout_secs = 15
+
+[qdrant]
+host = "127.0.0.1"
+http_port = 6333
+grpc_port = 6334
+collections_endpoint = "/collections"
+headers_collection = "melawy_headers"
+pkgconfig_collection = "melawy_pkgconfig"
+man_collection = "melawy_man"
+quantization_quantile = 0.99
+hnsw_m = 16
+hnsw_ef_construct = 128

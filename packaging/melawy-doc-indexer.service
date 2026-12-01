@@ -1,0 +1,22 @@
+[Unit]
+Description=Melawy Linux Incremental Documentation Vector Indexer (Audit & Sync)
+After=network-online.target qdrant.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=melawy-doc-indexer
+Group=melawy-doc-indexer
+ExecStartPre=/usr/lib/melawy-doc-indexer/init-melawy-qdrant.sh
+ExecStart=/usr/bin/melawy-doc-indexer --config /etc/melawy-doc-indexer/config.toml full-scan
+Nice=19
+IOSchedulingClass=idle
+CPUQuota=50%
+
+# Hardening & Sandboxing
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/melawy-doc-indexer
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX

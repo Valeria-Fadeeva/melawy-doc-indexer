@@ -1,0 +1,33 @@
+[package]
+name = "melawy-doc-indexer"
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0-or-later"
+authors = ["Valeria Fadeeva <valeria.fadeeva.me+melawy@gmail.com>"]
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+
+[dependencies]
+anyhow = "1.0.105"
+blake3 = "1.8.8"
+clap = { version = "4.6.10", features = ["derive"] }
+flate2 = "1.1.11"
+reqwest = { version = "0.13.5", default-features = false, features = ["json"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+sqlx = { version = "0.9.1", features = ["runtime-tokio", "sqlite"] }
+tokio = { version = "1.54.1", features = ["full"] }
+toml = "1.2.3"
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter", "fmt"] }
+uuid = { version = "1.29.3", features = ["v5"] }
+walkdir = "2.5.1"

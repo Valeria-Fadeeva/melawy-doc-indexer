@@ -1,0 +1,3 @@
+d /var/lib/melawy-doc-indexer 0750 melawy-doc-indexer melawy-doc-indexer -
+h /var/lib/melawy-doc-indexer - - - - +C
+d /etc/melawy-doc-indexer 0750 root melawy-doc-indexer -

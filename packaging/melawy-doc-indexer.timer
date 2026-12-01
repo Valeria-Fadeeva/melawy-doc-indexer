@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily reconciliation scan for Melawy Linux Documentation Indexer
+
+[Timer]
+OnCalendar=daily
+RandomizedDelaySec=1800
+Persistent=yes
+AccuracySec=5m
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,15 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Operation = Remove
+Type = Path
+Target = usr/include/*
+Target = usr/lib/pkgconfig/*
+Target = usr/share/pkgconfig/*
+Target = usr/share/man/*
+
+[Action]
+Description = Updating Melawy Linux vector index (Qdrant) for changed documentation and headers...
+When = PostTransaction
+Exec = /usr/bin/runuser -u melawy-doc-indexer -- /usr/bin/melawy-doc-indexer sync-stdin
+NeedsTargets

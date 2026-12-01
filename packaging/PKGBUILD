@@ -1,0 +1,76 @@
+# Maintainer: Valeria Fadeeva <valeria.fadeeva.me+melawy@gmail.com>
+pkgname=melawy-doc-indexer
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Incremental Rust vector indexer for Melawy Linux system documentation (C/C++ headers, pkg-config, man-pages) using BGE-large and Qdrant"
+arch=('x86_64')
+url="https://melawy.ru"
+license=('AGPL-3.0-or-later')
+depends=('gcc-libs' 'glibc' 'sqlite' 'util-linux' 'man-db')
+makedepends=('cargo' 'rust')
+optdepends=(
+    'qdrant: local vector storage backend'
+    'llama.cpp: local BGE-large embedding server'
+)
+backup=('etc/melawy-doc-indexer/config.toml')
+install="${pkgname}.install"
+source=(
+    "90-melawy-doc-indexer.hook"
+    "melawy-doc-indexer.service"
+    "melawy-doc-indexer.timer"
+    "melawy-doc-indexer.sysusers"
+    "melawy-doc-indexer.tmpfiles"
+)
+sha256sums=('SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP')
+
+prepare() {
+    cd "$startdir/.."
+    export CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}"
+    cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')" || cargo fetch
+}
+
+build() {
+    cd "$startdir/.."
+    export RUSTFLAGS="-C target-cpu=native"
+    export CARGO_TARGET_DIR=target
+    cargo build --release --frozen || cargo build --release
+}
+
+check() {
+    cd "$startdir/.."
+    export CARGO_TARGET_DIR=target
+    cargo test --release --frozen || cargo test --release
+}
+
+package() {
+    cd "$startdir/.."
+
+    # 1. Бинарник и конфигурация
+    install -Dm755 "target/release/${pkgname}" "${pkgdir}/usr/bin/${pkgname}"
+    install -Dm644 "config.example.toml" "${pkgdir}/etc/${pkgname}/config.toml"
+
+    # 2. Скрипт инициализации банков памяти
+    install -Dm755 "scripts/init-melawy-qdrant.sh" \
+    "${pkgdir}/usr/lib/${pkgname}/init-melawy-qdrant.sh"
+
+    # 3. Хук pacman (alpm)
+    install -Dm644 "${srcdir}/90-melawy-doc-indexer.hook" \
+        "${pkgdir}/usr/share/libalpm/hooks/90-melawy-doc-indexer.hook"
+
+    # 4. Systemd юнит и таймер фоновой сверки
+    install -Dm644 "${srcdir}/melawy-doc-indexer.service" \
+        "${pkgdir}/usr/lib/systemd/system/melawy-doc-indexer.service"
+    install -Dm644 "${srcdir}/melawy-doc-indexer.timer" \
+        "${pkgdir}/usr/lib/systemd/system/melawy-doc-indexer.timer"
+
+    # 5. Системный пользователь (sysusers.d) и рабочая директория Btrfs +C (tmpfiles.d)
+    install -Dm644 "${srcdir}/melawy-doc-indexer.sysusers" \
+        "${pkgdir}/usr/lib/sysusers.d/melawy-doc-indexer.conf"
+    install -Dm644 "${srcdir}/melawy-doc-indexer.tmpfiles" \
+        "${pkgdir}/usr/lib/tmpfiles.d/melawy-doc-indexer.conf"
+
+    # 6. Лицензия AGPL-3.0-or-later и двуязычная документация
+    install -Dm644 "LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+    install -Dm644 "README.md" "${pkgdir}/usr/share/doc/${pkgname}/README.md"
+    install -Dm644 "README.ru.md" "${pkgdir}/usr/share/doc/${pkgname}/README.ru.md"
+}

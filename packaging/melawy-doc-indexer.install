@@ -1,0 +1,28 @@
+post_install() {
+    systemd-sysusers melawy-doc-indexer.conf
+    systemd-tmpfiles --create melawy-doc-indexer.conf
+
+    echo "==> melawy-doc-indexer installed."
+
+    echo "    1. Check BGE port 8081, Qdrant port 6333, Hindsight port 8888."
+    echo "    /etc/melawy-doc-indexer/config.toml"
+
+    echo "    2. To perform the initial initialization of Qdrant/Hindsight and indexing, run:"
+    echo "    sudo systemctl start melawy-doc-indexer.service"
+
+    echo "    3. Enable periodic audit timer:"
+    echo "    sudo systemctl enable --now melawy-doc-indexer.timer"
+
+    echo "    4. Run initial full index:"
+    echo "    sudo -u melawy-doc-indexer /usr/bin/melawy-doc-indexer full-scan"
+}
+
+post_upgrade() {
+    systemd-sysusers melawy-doc-indexer.conf
+    systemd-tmpfiles --create melawy-doc-indexer.conf
+}
+
+pre_remove() {
+    systemctl stop melawy-doc-indexer.timer >/dev/null 2>&1 || true
+    systemctl disable melawy-doc-indexer.timer >/dev/null 2>&1 || true
+}
