@@ -7,8 +7,9 @@ Wants=network-online.target
 Type=oneshot
 User=melawy-doc-indexer
 Group=melawy-doc-indexer
+EnvironmentFile=-/etc/melawy-doc-indexer/secrets.env
 ExecStartPre=/usr/lib/melawy-doc-indexer/init-melawy-qdrant.sh
-ExecStart=/usr/bin/melawy-doc-indexer --config /etc/melawy-doc-indexer/config.toml full-scan
+ExecStart=/usr/bin/systemd-inhibit --what=sleep --who="melawy-doc-indexer" --why="Indexing system documentation" /usr/bin/melawy-doc-indexer --config /etc/melawy-doc-indexer/config.toml full-scan
 Nice=19
 IOSchedulingClass=idle
 CPUQuota=50%
